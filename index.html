@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PWA File Compressor</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2575fc">
+  <link rel="icon" href="icon-192.png">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 80px;
+      background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+    }
+    .container {
+      background: #fff;
+      padding: 20px;
+      border-radius: 15px;
+      display: inline-block;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+    input[type="file"] {
+      margin: 15px 0;
+    }
+    button {
+      background: linear-gradient(90deg, #6a11cb, #2575fc);
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      filter: brightness(1.1);
+    }
+    #status {
+      margin-top: 15px;
+      font-weight: bold;
+      color: #2575fc;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>PWA File Compressor</h1>
+    <input type="file" id="fileInput" multiple>
+    <br>
+    <button onclick="compressFiles()">Compress & Download</button>
+    <div id="status"></div>
+  </div>
+
+  <script>
+    async function compressFiles() {
+      const files = document.getElementById("fileInput").files;
+      if (!files.length) {
+        document.getElementById("status").innerText = "Please select file(s).";
+        return;
+      }
+
+      document.getElementById("status").innerText = "Compressing...";
+
+      const zip = new JSZip();
+      for (let file of files) {
+        const content = await file.arrayBuffer();
+        zip.file(file.name, content);  // just adds file to zip
+      }
+
+      const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "compressed_files.zip";
+      link.click();
+
+      document.getElementById("status").innerText = "✅ Compression complete!";
+    }
+
+    // Register service worker
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("service-worker.js");
+    }
+  </script>
+</body>
+</html>
